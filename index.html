@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1f2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Contas Família 2026</title>
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Contas Família&quot;,&quot;short_name&quot;:&quot;Contas&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%231a1f2e&quot;,&quot;theme_color&quot;:&quot;%231a1f2e&quot;}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  :root {
+    --bg-deep: #0f1318;
+    --bg-card: #1a1f2e;
+    --bg-elevated: #232a3b;
+    --bg-input: #2a3347;
+    --accent-green: #2ecc71;
+    --accent-green-dim: #1a7a44;
+    --accent-red: #e74c3c;
+    --accent-red-dim: #7a1a1a;
+    --accent-yellow: #f39c12;
+    --accent-yellow-dim: #7a5210;
+    --accent-blue: #3498db;
+    --accent-blue-dim: #1a4a7a;
+    --accent-purple: #9b59b6;
+    --text-primary: #eef0f5;
+    --text-secondary: #8892a4;
+    --text-muted: #556070;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(255,255,255,0.15);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg-deep); color: var(--text-primary); font-family: var(--font); font-size: 14px; }
+  
+  /* Layout */
+  #app { display: flex; flex-direction: column; height: 100vh; max-width: 480px; margin: 0 auto; position: relative; }
+  #header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 16px 10px; flex-shrink: 0; }
+  #header h1 { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+  #header p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; }
+  #month-selector { background: var(--bg-input); border: 1px solid var(--border-accent); border-radius: var(--radius-sm); color: var(--text-primary); padding: 6px 10px; font-size: 13px; outline: none; }
+  
+  #content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  #content::-webkit-scrollbar { width: 4px; }
+  #content::-webkit-scrollbar-track { background: transparent; }
+  #content::-webkit-scrollbar-thumb { background: var(--border-accent); border-radius: 4px; }
+  
+  /* Bottom Nav */
+  #bottom-nav { background: var(--bg-card); border-top: 1px solid var(--border); display: flex; flex-shrink: 0; }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0; gap: 3px; border: none; background: none; color: var(--text-muted); cursor: pointer; font-size: 10px; transition: color .2s; }
+  .nav-btn.active { color: var(--accent-blue); }
+  .nav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  
+  /* Pages */
+  .page { display: none; flex-direction: column; gap: 14px; }
+  .page.active { display: flex; }
+  
+  /* Cards */
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .card-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px; }
+  
+  /* Summary grid */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .sum-card { background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 10px; text-align: center; }
+  .sum-label { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+  .sum-value { font-size: 15px; font-weight: 700; }
+  .green { color: var(--accent-green); }
+  .red { color: var(--accent-red); }
+  .blue { color: var(--accent-blue); }
+  .yellow { color: var(--accent-yellow); }
+  
+  /* Balance bar */
+  .balance-wrap { margin-top: 10px; }
+  .balance-bar { height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+  .balance-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
+  .balance-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); }
+  
+  /* Card limit */
+  .card-limit-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .card-limit-info { flex: 1; }
+  .card-limit-name { font-size: 13px; font-weight: 600; }
+  .card-limit-vals { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .limit-bar-wrap { flex: 1; }
+  .limit-bar { height: 6px; background: var(--bg-input); border-radius: 3px; overflow: hidden; }
+  .limit-fill { height: 100%; border-radius: 3px; transition: width .5s, background .5s; }
+  .status-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .badge-pago { background: rgba(46,204,113,.15); color: var(--accent-green); }
+  .badge-pendente { background: rgba(231,76,60,.15); color: var(--accent-red); }
+  
+  /* Expense list */
+  .expense-list { display: flex; flex-direction: column; gap: 6px; }
+  .expense-item { display: flex; align-items: center; background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 10px 12px; gap: 10px; }
+  .expense-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+  .expense-info { flex: 1; min-width: 0; }
+  .expense-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .expense-meta { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .expense-right { text-align: right; flex-shrink: 0; }
+  .expense-value { font-size: 14px; font-weight: 700; }
+  .expense-actions { display: flex; gap: 4px; margin-top: 4px; justify-content: flex-end; }
+  .action-btn { font-size: 10px; padding: 2px 6px; border-radius: 4px; border: none; cursor: pointer; font-weight: 500; }
+  .btn-pagar { background: rgba(46,204,113,.15); color: var(--accent-green); }
+    .btn-adiar { background: rgba(243,156,18,.15); color: var(--accent-yellow); }
+  .btn-editar { background: rgba(52,152,219,.15); color: var(--accent-blue); }
+  .btn-excluir { background: rgba(231,76,60,.15); color: var(--accent-red); }
+  
+  /* Forms */
+  .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .form-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+  .form-input { background: var(--bg-input); border: 1px solid var(--border-accent); border-radius: var(--radius-sm); color: var(--text-primary); padding: 10px 12px; font-size: 14px; outline: none; width: 100%; }
+  .form-input:focus { border-color: var(--accent-blue); }
+  .form-select { background: var(--bg-input); border: 1px solid var(--border-accent); border-radius: var(--radius-sm); color: var(--text-primary); padding: 10px 12px; font-size: 14px; outline: none; width: 100%; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  
+  /* Buttons */
+  .btn { padding: 11px 18px; border-radius: var(--radius-sm); border: none; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; transition: opacity .15s; }
+  .btn:active { opacity: .8; }
+  .btn-primary { background: var(--accent-blue); color: #fff; }
+  .btn-green { background: var(--accent-green); color: #fff; }
+  .btn-danger { background: var(--accent-red); color: #fff; }
+  .btn-secondary { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-accent); }
+  
+  /* Modal */
+  #modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
+  #modal-overlay.open { display: flex; }
+  #modal { background: var(--bg-card); border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; padding: 20px; max-height: 85vh; overflow-y: auto; }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { background: var(--bg-elevated); border: none; color: var(--text-secondary); border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 16px; }
+  
+  /* WhatsApp Parser */
+  .wa-textarea { background: var(--bg-input); border: 1px solid var(--border-accent); border-radius: var(--radius-sm); color: var(--text-primary); padding: 10px 12px; font-size: 13px; width: 100%; min-height: 120px; outline: none; resize: vertical; }
+  .wa-result { background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 10px; margin-top: 8px; }
+  .wa-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .wa-item:last-child { border-bottom: none; }
+  .wa-check { width: 16px; height: 16px; accent-color: var(--accent-blue); }
+  .wa-name { flex: 1; font-size: 13px; }
+  .wa-val { font-size: 13px; font-weight: 600; color: var(--accent-green); }
+  .wa-card { font-size: 11px; color: var(--text-secondary); }
+  
+  /* Fatura */
+  .fatura-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .fatura-tab { flex: 1; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-accent); background: var(--bg-elevated); color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; transition: all .2s; }
+  .fatura-tab.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+  
+  /* FAB */
+  #fab { position: fixed; bottom: 76px; right: 16px; width: 52px; height: 52px; border-radius: 50%; background: var(--accent-blue); border: none; color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 4px 20px rgba(52,152,219,.4); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  
+  /* Chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border-accent); background: var(--bg-elevated); color: var(--text-secondary); font-size: 12px; cursor: pointer; transition: all .2s; }
+  .chip.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+  
+  /* Sync indicator */
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green); display: inline-block; margin-right: 5px; }
+  .sync-dot.syncing { background: var(--accent-yellow); animation: pulse .8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .section-header h3 { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  
+  .empty-state { text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
+  
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .toggle-label { font-size: 13px; }
+  .toggle { width: 40px; height: 22px; background: var(--bg-input); border-radius: 11px; border: none; position: relative; cursor: pointer; transition: background .2s; }
+  .toggle.on { background: var(--accent-blue); }
+  .toggle::after { content: ''; position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: left .2s; }
+  .toggle.on::after { left: 21px; }
+
+  .adiantado-tag { font-size: 10px; color: var(--accent-yellow); background: rgba(243,156,18,.12); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="header-row">
+      <div>
+        <h1>💰 Contas Família</h1>
+        <p><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Sincronizado</span></p>
+      </div>
+      <select id="month-selector" class="form-select" style="width:auto" onchange="changeMonth(this.value)">
+        <option value="0">Janeiro</option><option value="1">Fevereiro</option>
+        <option value="2">Março</option><option value="3">Abril</option>
+        <option value="4">Maio</option><option value="5">Junho</option>
+        <option value="6">Julho</option><option value="7">Agosto</option>
+        <option value="8">Setembro</option><option value="9">Outubro</option>
+        <option value="10">Novembro</option><option value="11">Dezembro</option>
+      </select>
+    </div>
+  </div>
+  
+  <div id="content">
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="card">
+        <div class="card-title">Resumo do mês</div>
+        <div class="summary-grid">
+          <div class="sum-card">
+            <div class="sum-label">Receitas</div>
+            <div class="sum-value green" id="dash-receitas">R$0</div>
+          </div>
+          <div class="sum-card">
+            <div class="sum-label">Gastos</div>
+            <div class="sum-value red" id="dash-gastos">R$0</div>
+          </div>
+          <div class="sum-card">
+            <div class="sum-label">Saldo</div>
+            <div class="sum-value" id="dash-saldo">R$0</div>
+          </div>
+        </div>
+        <div class="balance-wrap">
+          <div class="balance-bar"><div class="balance-fill" id="balance-fill" style="width:0%;background:var(--accent-green)"></div></div>
+          <div class="balance-labels"><span id="bal-label-gasto">Gastos 0%</span><span id="bal-label-receita">Receitas 100%</span></div>
+        </div>
+      </div>
+      
+      <!-- Breakdown -->
+      <div class="card">
+        <div class="card-title">Detalhamento</div>
+        <div class="summary-grid" style="grid-template-columns:1fr 1fr">
+          <div class="sum-card"><div class="sum-label">Fixos</div><div class="sum-value yellow" id="dash-fixos">R$0</div></div>
+          <div class="sum-card"><div class="sum-label">Cartões</div><div class="sum-value blue" id="dash-cartoes">R$0</div></div>
+          <div class="sum-card"><div class="sum-label">Extras</div><div class="sum-value" style="color:var(--accent-purple)" id="dash-extras">R$0</div></div>
+          <div class="sum-card"><div class="sum-label">Reembolsos</div><div class="sum-value green" id="dash-reembolsos">R$0</div></div>
+        </div>
+      </div>
+      
+      <!-- Cards Status -->
+      <div class="card">
+        <div class="card-title">Cartões de Crédito</div>
+        <div id="dash-cards-status"></div>
+      </div>
+      
+      <!-- Pendentes -->
+      <div class="card">
+        <div class="card-title">⏳ Gastos Fixos Pendentes</div>
+        <div id="dash-fixos-pendentes"></div>
+      </div>
+      
+      <!-- Extras Pendentes -->
+      <div class="card">
+        <div class="card-title">⏳ Extras/Variáveis Pendentes</div>
+        <div id="dash-extras-pendentes"></div>
+      </div>
+      
+      <!-- Gráfico -->
+      <div class="card">
+        <div class="card-title">Evolução Anual</div>
+        <div style="position:relative;height:200px"><canvas id="chartAnual" role="img" aria-label="Gráfico de receitas e gastos mensais">Evolução anual de receitas e gastos</canvas></div>
+      </div>
+    </div>
+    
+    <!-- Gastos Page -->
+    <div class="page" id="page-gastos">
+      <div class="chip-row" id="filter-chips">
+        <div class="chip active" onclick="filterGastos('todos',this)">Todos</div>
+        <div class="chip" onclick="filterGastos('fixo',this)">Fixos</div>
+        <div class="chip" onclick="filterGastos('cartao',this)">Cartões</div>
+        <div class="chip" onclick="filterGastos('extra',this)">Extras</div>
+        <div class="chip" onclick="filterGastos('adiado',this)">Adiados</div>
+      </div>
+      <div id="gastos-list"></div>
+    </div>
+    
+    <!-- Receitas Page -->
+    <div class="page" id="page-receitas">
+      <div id="receitas-list"></div>
+    </div>
+    
+    <!-- Cartões Page -->
+    <div class="page" id="page-cartoes">
+      <div class="card">
+        <div class="card-title">Limites dos Cartões</div>
+        <div id="card-limits-display"></div>
+      </div>
+      <div class="fatura-tabs">
+        <div class="fatura-tab active" onclick="showFatura('jorgiane',this)">Jorgiane</div>
+        <div class="fatura-tab" onclick="showFatura('frank',this)">Frank</div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="fatura-title">Fatura — Jorgiane</div>
+        <div id="fatura-list"></div>
+      </div>
+    </div>
+    
+    <!-- WhatsApp / Config Page -->
+    <div class="page" id="page-config">
+      <!-- WhatsApp Parser -->
+      <div class="card">
+        <div class="card-title">📱 Importar do WhatsApp</div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">Cole as mensagens copiadas do grupo do WhatsApp:</p>
+        <textarea class="wa-textarea" id="wa-input" placeholder="[08/04, 14:32] Jorgiane: Mercado 150,00 Jorgiane&#10;[08/04, 15:10] Frank: Posto 200,00 Frank"></textarea>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="parseWhatsApp()">Analisar Mensagens</button>
+        <div id="wa-results" style="margin-top:10px"></div>
+      </div>
+      
+      <!-- Configurações -->
+      <div class="card">
+        <div class="card-title">⚙️ Limites dos Cartões</div>
+        <div class="form-group">
+          <label class="form-label">Limite Cartão Jorgiane (R$)</label>
+          <input type="number" class="form-input" id="limite-jorgiane" placeholder="3000" onchange="saveLimits()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Limite Cartão Frank (R$)</label>
+          <input type="number" class="form-input" id="limite-frank" placeholder="5000" onchange="saveLimits()">
+        </div>
+      </div>
+      
+      <!-- Google Sheets Sync -->
+      <div class="card">
+        <div class="card-title">🔗 Sincronização Google Sheets</div>
+        <div class="form-group">
+          <label class="form-label">ID da Planilha</label>
+          <input type="text" class="form-input" id="sheets-id" placeholder="Cole aqui o ID da sua planilha">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Google Apps Script URL</label>
+          <input type="text" class="form-input" id="script-url" placeholder="Cole aqui a URL do script">
+        </div>
+        <button class="btn btn-primary" onclick="saveConfig()">Salvar Configurações</button>
+        <button class="btn btn-secondary" style="margin-top:8px" onclick="syncNow()">Sincronizar Agora</button>
+      </div>
+      
+      <!-- Virada de Ano -->
+      <div class="card">
+        <div class="card-title">🗓️ Virada de Ano</div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Mantém gastos fixos e parcelas não pagas, limpa o restante.</p>
+        <button class="btn btn-danger" onclick="viradaDeAno()">Iniciar Virada de Ano 2027</button>
+      </div>
+    </div>
+  </div>
+  
+  <nav id="bottom-nav">
+    <button class="nav-btn active" onclick="navTo('dashboard',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-btn" onclick="navTo('gastos',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Gastos
+    </button>
+    <button class="nav-btn" onclick="navTo('receitas',this)">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Receitas
+    </button>
+    <button class="nav-btn" onclick="navTo('cartoes',this)">
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Cartões
+    </button>
+    <button class="nav-btn" onclick="navTo('config',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Config
+    </button>
+  </nav>
+  
+  <button id="fab" onclick="openAdd()" title="Adicionar">+</button>
+</div>
+
+<!-- Modal Adicionar -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">Adicionar</span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ============ DATA STORE ============
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const CATS = {fixo:'🏠 Fixo', cartao:'💳 Cartão', extra:'🎲 Extra', receita:'💵 Receita'};
+
+function loadState() {
+  const raw = localStorage.getItem('familia-contas-v2');
+  if (raw) return JSON.parse(raw);
+  const d = new Date(); const yr = d.getFullYear();
+  return {
+    currentYear: yr,
+    currentMonth: d.getMonth(),
+    limites: { jorgiane: 3000, frank: 5000 },
+    config: { sheetsId: '', scriptUrl: '' },
+    faturaStatus: { jorgiane: {}, frank: {} },
+    gastos: [],
+    receitas: [],
+    nextId: 1
+  };
+}
+
+function saveState() {
+  localStorage.setItem('familia-contas-v2', JSON.stringify(state));
+  setSyncing();
+  updateAll();
+}
+
+let state = loadState();
+let chartAnual = null;
+
+// ============ NAVIGATION ============
+function navTo(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'gastos') renderGastos();
+  if (page === 'receitas') renderReceitas();
+  if (page === 'cartoes') renderCartoes();
+  if (page === 'config') renderConfig();
+}
+
+function changeMonth(v) {
+  state.currentMonth = parseInt(v);
+  saveState();
+}
+
+// ============ HELPERS ============
+function fmt(v) {
+  return 'R$' + Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function getId() { return state.nextId++; }
+
+function getMonthGastos(m, y) {
+  y = y || state.currentYear;
+  return state.gastos.filter(g => {
+    if (g.adiado && g.adiadoPara === m && g.adiadoParaAno === y) return true;
+    if (g.month === m && g.year === y && !g.adiadoPara) return true;
+    return false;
+  });
+}
+
+function getMonthReceitas(m, y) {
+  y = y || state.currentYear;
+  return state.receitas.filter(r => r.month === m && r.year === y);
+}
+
+function totalGastos(list) { return list.reduce((a, g) => a + (g.valor || 0), 0); }
+function totalReceitas(list) { return list.reduce((a, r) => a + (r.valor || 0), 0); }
+
+// ============ SYNC INDICATOR ============
+function setSyncing() {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncLabel');
+  dot.className = 'sync-dot syncing';
+  lbl.textContent = 'Sincronizando…';
+  setTimeout(() => {
+    dot.className = 'sync-dot';
+    lbl.textContent = 'Sincronizado';
+  }, 1200);
+}
+
+// ============ DASHBOARD ============
+function renderDashboard() {
+  const m = state.currentMonth; const y = state.currentYear;
+  const gastos = getMonthGastos(m, y);
+  const receitas = getMonthReceitas(m, y);
+  
+  const totG = totalGastos(gastos);
+  const totR = totalReceitas(receitas);
+  const saldo = totR - totG;
+  
+  const fixos = gastos.filter(g => g.tipo === 'fixo');
+  const cartoes = gastos.filter(g => g.tipo === 'cartao');
+  const extras = gastos.filter(g => g.tipo === 'extra');
+  const reembolsos = receitas.filter(r => r.tipo === 'reembolso');
+  
+  document.getElementById('dash-receitas').textContent = fmt(totR);
+  document.getElementById('dash-gastos').textContent = fmt(totG);
+  const saldoEl = document.getElementById('dash-saldo');
+  saldoEl.textContent = fmt(saldo);
+  saldoEl.className = 'sum-value ' + (saldo >= 0 ? 'green' : 'red');
+  
+  document.getElementById('dash-fixos').textContent = fmt(totalGastos(fixos));
+  document.getElementById('dash-cartoes').textContent = fmt(totalGastos(cartoes));
+  document.getElementById('dash-extras').textContent = fmt(totalGastos(extras));
+  document.getElementById('dash-reembolsos').textContent = fmt(totalReceitas(reembolsos));
+  
+  const pct = totR > 0 ? Math.min(100, (totG / totR) * 100) : 0;
+  const fill = document.getElementById('balance-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 100 ? 'var(--accent-red)' : pct > 80 ? 'var(--accent-yellow)' : 'var(--accent-green)';
+  document.getElementById('bal-label-gasto').textContent = `Gastos ${Math.round(pct)}%`;
+  document.getElementById('bal-label-receita').textContent = `Receitas R$${Math.round(totR)}`;
+  
+  // Card status
+  const jGastos = cartoes.filter(g => g.cartao === 'jorgiane');
+  const fGastos = cartoes.filter(g => g.cartao === 'frank');
+  const jTotal = totalGastos(jGastos);
+  const fTotal = totalGastos(fGastos);
+  const jLim = state.limites.jorgiane;
+  const fLim = state.limites.frank;
+  const jPago = state.faturaStatus.jorgiane[`${y}-${m}`];
+  const fPago = state.faturaStatus.frank[`${y}-${m}`];
+  
+  document.getElementById('dash-cards-status').innerHTML = `
+    ${renderCardStatus('Jorgiane', jTotal, jLim, jPago, 'jorgiane')}
+    <div style="height:10px"></div>
+    ${renderCardStatus('Frank', fTotal, fLim, fPago, 'frank')}
+  `;
+  
+  // Fixos pendentes
+  const fixosPend = fixos.filter(g => !g.pago);
+  document.getElementById('dash-fixos-pendentes').innerHTML = fixosPend.length === 0
+    ? '<div class="empty-state">Nenhum gasto fixo pendente 🎉</div>'
+    : fixosPend.map(g => `<div class="expense-item" style="margin-bottom:6px">
+        <div class="expense-icon" style="background:rgba(243,156,18,.15)">🏠</div>
+        <div class="expense-info"><div class="expense-name">${g.nome}</div></div>
+        <div class="expense-right"><div class="expense-value red">${fmt(g.valor)}</div>
+        <span class="status-badge badge-pendente">Pendente</span></div>
+      </div>`).join('');
+  
+  const extrasPend = extras.filter(g => !g.pago);
+  document.getElementById('dash-extras-pendentes').innerHTML = extrasPend.length === 0
+    ? '<div class="empty-state">Nenhum extra pendente 🎉</div>'
+    : extrasPend.map(g => `<div class="expense-item" style="margin-bottom:6px">
+        <div class="expense-icon" style="background:rgba(155,89,182,.15)">🎲</div>
+        <div class="expense-info"><div class="expense-name">${g.nome}</div></div>
+        <div class="expense-right"><div class="expense-value red">${fmt(g.valor)}</div>
+        <span class="status-badge badge-pendente">Pendente</span></div>
+      </div>`).join('');
+  
+  renderChart();
+}
+
+function renderCardStatus(name, total, limit, pago, key) {
+  const pct = limit > 0 ? Math.min(100, (total / limit) * 100) : 0;
+  const color = pct >= 100 ? 'var(--accent-red)' : pct >= 80 ? 'var(--accent-yellow)' : 'var(--accent-blue)';
+  const falta = Math.max(0, limit - total);
+  return `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px;font-weight:600">CARTÃO ${name.toUpperCase()}</span>
+          <button onclick="toggleFatura('${key}')" class="status-badge ${pago ? 'badge-pago' : 'badge-pendente'}" style="cursor:pointer;border:none;font-size:11px;padding:3px 10px">${pago ? '✓ Pago' : '⏳ Pendente'}</button>
+        </div>
+        <div class="limit-bar"><div class="limit-fill" style="width:${pct}%;background:${color}"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:3px;font-size:11px;color:var(--text-secondary)">
+          <span>${fmt(total)} de ${fmt(limit)}</span>
+          <span style="color:${color}">${pct >= 100 ? '⚠️ Limite ultrapassado!' : `Faltam ${fmt(falta)}`}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleFatura(key) {
+  const m = state.currentMonth; const y = state.currentYear;
+  const k = `${y}-${m}`;
+  state.faturaStatus[key][k] = !state.faturaStatus[key][k];
+  saveState();
+  renderDashboard();
+}
+
+function renderChart() {
+  const y = state.currentYear;
+  const rData = MONTHS.map((_, m) => totalReceitas(getMonthReceitas(m, y)));
+  const gData = MONTHS.map((_, m) => totalGastos(getMonthGastos(m, y)));
+  const ctx = document.getElementById('chartAnual').getContext('2d');
+  if (chartAnual) chartAnual.destroy();
+  chartAnual = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: MONTHS.map(m => m.substring(0,3)),
+      datasets: [
+        { label: 'Receitas', data: rData, backgroundColor: 'rgba(46,204,113,.6)', borderRadius: 4 },
+        { label: 'Gastos', data: gData, backgroundColor: 'rgba(231,76,60,.6)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { color: '#8892a4', font: {size:10} }, grid: {color:'rgba(255,255,255,.04)'} }, y: { ticks: { color: '#8892a4', font:{size:10}, callback: v => 'R$'+v }, grid: {color:'rgba(255,255,255,.04)'} } }
+    }
+  });
+}
+
+// ============ GASTOS ============
+let currentFilter = 'todos';
+
+function renderGastos() {
+  const m = state.currentMonth; const y = state.currentYear;
+  let gastos = getMonthGastos(m, y);
+  if (currentFilter !== 'todos') {
+    if (currentFilter === 'adiado') gastos = gastos.filter(g => g.adiado);
+    else gastos = gastos.filter(g => g.tipo === currentFilter);
+  }
+  const el = document.getElementById('gastos-list');
+  if (gastos.length === 0) { el.innerHTML = '<div class="empty-state">Nenhum gasto neste mês</div>'; return; }
+  el.innerHTML = gastos.map(g => renderGastoItem(g)).join('');
+}
+
+function renderGastoItem(g) {
+  const icons = { fixo:'🏠', cartao:'💳', extra:'🎲' };
+  const bgColors = { fixo:'rgba(243,156,18,.15)', cartao:'rgba(52,152,219,.15)', extra:'rgba(155,89,182,.15)' };
+  const atrasado = g.atrasadoDe ? `<span class="adiantado-tag">↩ Mês anterior</span>` : '';
+  const adiadoTag = g.adiadoPara !== undefined ? `<span class="adiantado-tag">➡ Adiado</span>` : '';
+  const parcelaTag = g.parcelas ? `<span style="font-size:10px;color:var(--text-muted)"> • ${g.parcelaAtual}/${g.parcelas}x</span>` : '';
+  const cartaoTag = g.cartao ? `<span style="font-size:10px;color:var(--text-secondary)"> • ${g.cartao === 'jorgiane' ? 'Jorgiane' : 'Frank'}</span>` : '';
+  return `
+    <div class="expense-item">
+      <div class="expense-icon" style="background:${bgColors[g.tipo]}">${icons[g.tipo]}</div>
+      <div class="expense-info">
+        <div class="expense-name">${g.nome}${atrasado}${adiadoTag}</div>
+        <div class="expense-meta">${CATS[g.tipo]}${cartaoTag}${parcelaTag}</div>
+      </div>
+      <div class="expense-right">
+        <div class="expense-value ${g.pago ? 'green' : 'red'}">${fmt(g.valor)}</div>
+        <div style="margin-top:1px"><span class="status-badge ${g.pago ? 'badge-pago' : 'badge-pendente'}">${g.pago ? 'Pago' : 'Pendente'}</span></div>
+        <div class="expense-actions">
+          ${!g.pago ? `<button class="action-btn btn-pagar" onclick="pagarGasto(${g.id})">Pagar</button>` : ''}
+          ${!g.pago && !g.adiadoPara ? `<button class="action-btn btn-adiar" onclick="adiarGasto(${g.id})">Adiar</button>` : ''}
+          <button class="action-btn btn-editar" onclick="editGasto(${g.id})">Editar</button>
+          <button class="action-btn btn-excluir" onclick="deleteGasto(${g.id})">Del</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function filterGastos(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('#filter-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderGastos();
+}
+
+function pagarGasto(id) {
+  const g = state.gastos.find(x => x.id === id);
+  if (g) { g.pago = !g.pago; saveState(); renderGastos(); renderDashboard(); }
+}
+
+function adiarGasto(id) {
+  const g = state.gastos.find(x => x.id === id);
+  if (!g) return;
+  const nextM = (g.month + 1) % 12;
+  const nextY = g.month === 11 ? g.year + 1 : g.year;
+  g.adiadoPara = nextM; g.adiadoParaAno = nextY; g.adiado = true;
+  // Adicionar registro no próximo mês marcado como atrasado
+  const clone = {...g, id: getId(), adiado: false, adiadoPara: undefined, adiadoParaAno: undefined, month: nextM, year: nextY, atrasadoDe: g.month, pago: false};
+  state.gastos.push(clone);
+  saveState(); renderGastos();
+  alert(`"${g.nome}" adiado para ${MONTHS[nextM]}.`);
+}
+
+function deleteGasto(id) {
+  if (!confirm('Excluir este gasto?')) return;
+  state.gastos = state.gastos.filter(g => g.id !== id);
+  saveState(); renderGastos(); renderDashboard();
+}
+
+function editGasto(id) {
+  const g = state.gastos.find(x => x.id === id);
+  if (!g) return;
+  openModal('Editar Gasto', gastoForm(g));
+}
+
+// ============ RECEITAS ============
+function renderReceitas() {
+  const m = state.currentMonth; const y = state.currentYear;
+  const receitas = getMonthReceitas(m, y);
+  const el = document.getElementById('receitas-list');
+  if (receitas.length === 0) { el.innerHTML = '<div class="card"><div class="empty-state">Nenhuma receita neste mês</div></div>'; return; }
+  el.innerHTML = '<div class="card"><div class="card-title">Receitas do Mês</div><div class="expense-list">' +
+    receitas.map(r => `
+      <div class="expense-item">
+        <div class="expense-icon" style="background:rgba(46,204,113,.15)">💵</div>
+        <div class="expense-info"><div class="expense-name">${r.nome}</div><div class="expense-meta">${r.tipo === 'reembolso' ? 'Reembolso' : r.tipo === 'salario' ? 'Salário' : 'Outro'}</div></div>
+        <div class="expense-right">
+          <div class="expense-value green">${fmt(r.valor)}</div>
+          <div class="expense-actions">
+            <button class="action-btn btn-editar" onclick="editReceita(${r.id})">Editar</button>
+            <button class="action-btn btn-excluir" onclick="deleteReceita(${r.id})">Del</button>
+          </div>
+        </div>
+      </div>`).join('') + '</div></div>';
+}
+
+function editReceita(id) {
+  const r = state.receitas.find(x => x.id === id);
+  if (!r) return;
+  openModal('Editar Receita', receitaForm(r));
+}
+
+function deleteReceita(id) {
+  if (!confirm('Excluir esta receita?')) return;
+  state.receitas = state.receitas.filter(r => r.id !== id);
+  saveState(); renderReceitas(); renderDashboard();
+}
+
+// ============ CARTÕES ============
+let faturaView = 'jorgiane';
+
+function renderCartoes() {
+  renderLimites();
+  renderFatura(faturaView);
+}
+
+function renderLimites() {
+  const m = state.currentMonth; const y = state.currentYear;
+  const cartoes = getMonthGastos(m, y).filter(g => g.tipo === 'cartao');
+  const jTotal = totalGastos(cartoes.filter(g => g.cartao === 'jorgiane'));
+  const fTotal = totalGastos(cartoes.filter(g => g.cartao === 'frank'));
+  const jLim = state.limites.jorgiane;
+  const fLim = state.limites.frank;
+  document.getElementById('card-limits-display').innerHTML = `
+    ${renderCardLimitBar('Jorgiane', jTotal, jLim)}
+    <div style="height:12px"></div>
+    ${renderCardLimitBar('Frank', fTotal, fLim)}`;
+}
+
+function renderCardLimitBar(name, total, limit) {
+  const pct = limit > 0 ? Math.min(100, (total / limit) * 100) : 0;
+  const color = pct >= 100 ? 'var(--accent-red)' : pct >= 80 ? 'var(--accent-yellow)' : 'var(--accent-green)';
+  return `
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:13px;font-weight:600">${name}</span>
+        <span style="font-size:12px;color:${color};font-weight:600">${Math.round(pct)}%</span>
+      </div>
+      <div class="limit-bar" style="height:10px"><div class="limit-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text-secondary)">
+        <span>Usado: ${fmt(total)}</span>
+        <span>Limite: ${fmt(limit)}</span>
+      </div>
+      ${pct >= 100 ? `<div style="color:var(--accent-red);font-size:12px;margin-top:4px;font-weight:600">⚠️ Limite ultrapassado em ${fmt(total - limit)}!</div>` : ''}
+    </div>`;
+}
+
+function showFatura(key, el) {
+  faturaView = key;
+  document.querySelectorAll('.fatura-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderFatura(key);
+}
+
+function renderFatura(key) {
+  const m = state.currentMonth; const y = state.currentYear;
+  const name = key === 'jorgiane' ? 'Jorgiane' : 'Frank';
+  document.getElementById('fatura-title').textContent = `Fatura — ${name} — ${MONTHS[m]}`;
+  const items = getMonthGastos(m, y).filter(g => g.tipo === 'cartao' && g.cartao === key);
+  const total = totalGastos(items);
+  const el = document.getElementById('fatura-list');
+  if (items.length === 0) { el.innerHTML = '<div class="empty-state">Nenhum lançamento nesta fatura</div>'; return; }
+  el.innerHTML = `
+    <div style="font-size:20px;font-weight:700;color:var(--accent-blue);margin-bottom:10px">${fmt(total)}</div>
+    <div class="expense-list">
+      ${items.map(g => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div><div style="font-size:13px">${g.nome}</div><div style="font-size:11px;color:var(--text-muted)">${g.parcelas ? `${g.parcelaAtual}/${g.parcelas}x` : 'À vista'}</div></div>
+          <div style="font-weight:600;color:var(--accent-red)">${fmt(g.valor)}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ============ CONFIG ============
+function renderConfig() {
+  document.getElementById('limite-jorgiane').value = state.limites.jorgiane;
+  document.getElementById('limite-frank').value = state.limites.frank;
+  document.getElementById('sheets-id').value = state.config.sheetsId || '';
+  document.getElementById('script-url').value = state.config.scriptUrl || '';
+}
+
+function saveLimits() {
+  const j = parseFloat(document.getElementById('limite-jorgiane').value) || 3000;
+  const f = parseFloat(document.getElementById('limite-frank').value) || 5000;
+  state.limites = { jorgiane: j, frank: f };
+  saveState();
+}
+
+function saveConfig() {
+  state.config.sheetsId = document.getElementById('sheets-id').value;
+  state.config.scriptUrl = document.getElementById('script-url').value;
+  saveState();
+  alert('Configurações salvas!');
+}
+
+async function syncNow() {
+  if (!state.config.scriptUrl) { alert('Configure a URL do Google Apps Script primeiro.'); return; }
+  setSyncing();
+  try {
+    const resp = await fetch(state.config.scriptUrl + '?action=sync&data=' + encodeURIComponent(JSON.stringify(state)));
+    const json = await resp.json();
+    if (json.data) { Object.assign(state, json.data); saveState(); }
+    alert('Sincronizado com sucesso!');
+  } catch (e) { alert('Erro ao sincronizar. Verifique a URL do script.'); }
+}
+
+function viradaDeAno() {
+  if (!confirm(`Iniciar virada de ano para ${state.currentYear + 1}? Os dados de ${state.currentYear} serão mantidos para consulta e apenas gastos pendentes e fixos serão transferidos.`)) return;
+  const nextYear = state.currentYear + 1;
+  const novosGastos = [];
+  state.gastos.forEach(g => {
+    if (g.year === state.currentYear) {
+      if (g.tipo === 'fixo') {
+        for (let m = 0; m < 12; m++) {
+          novosGastos.push({...g, id: getId(), year: nextYear, month: m, pago: false, adiado: false, adiadoPara: undefined, atrasadoDe: undefined});
+        }
+      } else if (!g.pago && g.parcelas && g.parcelaAtual < g.parcelas) {
+        novosGastos.push({...g, id: getId(), year: nextYear, month: g.month, pago: false});
+      }
+    }
+  });
+  const novasReceitas = [];
+  state.receitas.forEach(r => {
+    if (r.year === state.currentYear && r.fixa) {
+      for (let m = 0; m < 12; m++) {
+        novasReceitas.push({...r, id: getId(), year: nextYear, month: m});
+      }
+    }
+  });
+  state.gastos.push(...novosGastos);
+  state.receitas.push(...novasReceitas);
+  state.currentYear = nextYear;
+  state.currentMonth = 0;
+  saveState();
+  document.getElementById('month-selector').value = '0';
+  alert(`Ano ${nextYear} iniciado! ${novosGastos.length} gastos e ${novasReceitas.length} receitas transferidos.`);
+}
+
+// ============ WHATSAPP PARSER ============
+function parseWhatsApp() {
+  const raw = document.getElementById('wa-input').value.trim();
+  if (!raw) return;
+  const lines = raw.split('\n').filter(l => l.trim());
+  const items = [];
+  const reMsg = /\[[\d\/,\s:]+\]\s+[^:]+:\s*(.*)/;
+  const reVal = /^(.*?)\s+(R?\$?\s*[\d.,]+)\s*(jorgiane|frank)?\s*$/i;
+  lines.forEach(line => {
+    const mMsg = line.match(reMsg);
+    if (!mMsg) return;
+    const content = mMsg[1].trim();
+    const mVal = content.match(reVal);
+    if (!mVal) return;
+    const nome = mVal[1].trim();
+    const valStr = mVal[2].replace(/R?\$\s*/,'').replace(/\./g,'').replace(',','.');
+    const valor = parseFloat(valStr);
+    const cartao = mVal[3] ? mVal[3].toLowerCase() : 'jorgiane';
+    if (!isNaN(valor) && nome) items.push({nome, valor, cartao});
+  });
+  
+  if (items.length === 0) {
+    document.getElementById('wa-results').innerHTML = '<div style="color:var(--accent-red);font-size:13px;margin-top:6px">Nenhum item reconhecido. Verifique o formato.</div>';
+    return;
+  }
+  
+  document.getElementById('wa-results').innerHTML = `
+    <div class="wa-result">
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">${items.length} itens encontrados:</div>
+      ${items.map((item, i) => `
+        <div class="wa-item">
+          <input type="checkbox" class="wa-check" id="wa-${i}" checked>
+          <div class="wa-name">${item.nome}</div>
+          <div>
+            <div class="wa-val">${fmt(item.valor)}</div>
+            <div class="wa-card">${item.cartao === 'jorgiane' ? 'Jorgiane' : 'Frank'}</div>
+          </div>
+        </div>`).join('')}
+      <button class="btn btn-primary" style="margin-top:10px" onclick="importWA(${JSON.stringify(items).replace(/"/g,'&quot;')})">Importar Selecionados</button>
+    </div>`;
+}
+
+function importWA(items) {
+  const m = state.currentMonth; const y = state.currentYear;
+  let count = 0;
+  items.forEach((item, i) => {
+    const chk = document.getElementById('wa-'+i);
+    if (chk && chk.checked) {
+      state.gastos.push({ id: getId(), nome: item.nome, valor: item.valor, tipo: 'cartao', cartao: item.cartao, month: m, year: y, pago: false });
+      count++;
+    }
+  });
+  saveState();
+  document.getElementById('wa-input').value = '';
+  document.getElementById('wa-results').innerHTML = `<div style="color:var(--accent-green);font-size:13px;margin-top:6px">✓ ${count} itens importados!</div>`;
+  setTimeout(() => { document.getElementById('wa-results').innerHTML = ''; }, 3000);
+}
+
+// ============ MODAL / FORMS ============
+function openModal(title, body) {
+  document.getElementById('modal-title-text').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+function openAdd() {
+  const currentPage = document.querySelector('.page.active').id;
+  if (currentPage === 'page-receitas') {
+    openModal('Adicionar Receita', receitaForm());
+  } else {
+    openModal('Adicionar Gasto', gastoForm());
+  }
+}
+
+function gastoForm(g) {
+  const isEdit = !!g;
+  const m = state.currentMonth; const y = state.currentYear;
+  return `
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input type="text" class="form-input" id="f-nome" placeholder="Ex: Conta de energia" value="${isEdit ? g.nome : ''}">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Valor (R$)</label>
+        <input type="number" class="form-input" id="f-valor" placeholder="0,00" step="0.01" value="${isEdit ? g.valor : ''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="f-tipo" onchange="toggleCartaoField()">
+          <option value="fixo" ${isEdit && g.tipo==='fixo' ? 'selected' : ''}>Fixo</option>
+          <option value="cartao" ${isEdit && g.tipo==='cartao' ? 'selected' : ''}>Cartão</option>
+          <option value="extra" ${isEdit && g.tipo==='extra' ? 'selected' : ''}>Extra/Variável</option>
+        </select>
+      </div>
+    </div>
+    <div id="cartao-field" class="form-group" style="display:${isEdit && g.tipo==='cartao' ? 'flex' : 'none'};flex-direction:column;gap:5px">
+      <label class="form-label">Cartão</label>
+      <select class="form-select" id="f-cartao">
+        <option value="jorgiane" ${isEdit && g.cartao==='jorgiane' ? 'selected' : ''}>Jorgiane</option>
+        <option value="frank" ${isEdit && g.cartao==='frank' ? 'selected' : ''}>Frank</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Parcelas (1 = à vista)</label>
+        <input type="number" class="form-input" id="f-parcelas" placeholder="1" min="1" value="${isEdit && g.parcelas ? g.parcelas : '1'}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Parcela atual</label>
+        <input type="number" class="form-input" id="f-parcela-atual" placeholder="1" min="1" value="${isEdit && g.parcelaAtual ? g.parcelaAtual : '1'}">
+      </div>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Gasto fixo (repetir nos próximos meses)</span>
+      <button class="toggle ${isEdit && g.fixoRecorrente ? 'on' : ''}" id="toggle-fixo" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Já pago</span>
+      <button class="toggle ${isEdit && g.pago ? 'on' : ''}" id="toggle-pago" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <button class="btn btn-green" onclick="${isEdit ? `saveEditGasto(${g.id})` : 'saveGasto()'}">
+      ${isEdit ? 'Salvar Alterações' : 'Adicionar Gasto'}
+    </button>`;
+}
+
+function toggleCartaoField() {
+  const tipo = document.getElementById('f-tipo').value;
+  document.getElementById('cartao-field').style.display = tipo === 'cartao' ? 'flex' : 'none';
+}
+
+function saveGasto() {
+  const nome = document.getElementById('f-nome').value.trim();
+  const valor = parseFloat(document.getElementById('f-valor').value);
+  const tipo = document.getElementById('f-tipo').value;
+  const cartao = tipo === 'cartao' ? document.getElementById('f-cartao').value : null;
+  const parcelas = parseInt(document.getElementById('f-parcelas').value) || 1;
+  const parcelaAtual = parseInt(document.getElementById('f-parcela-atual').value) || 1;
+  const fixoRec = document.getElementById('toggle-fixo').classList.contains('on');
+  const pago = document.getElementById('toggle-pago').classList.contains('on');
+  if (!nome || isNaN(valor) || valor <= 0) { alert('Preencha nome e valor corretamente.'); return; }
+  const m = state.currentMonth; const y = state.currentYear;
+  const base = { id: getId(), nome, valor, tipo, cartao, parcelas: parcelas > 1 ? parcelas : null, parcelaAtual: parcelas > 1 ? parcelaAtual : null, fixoRecorrente: fixoRec, pago, month: m, year: y };
+  state.gastos.push(base);
+  if (fixoRec) {
+    for (let mm = m + 1; mm < 12; mm++) {
+      state.gastos.push({...base, id: getId(), month: mm, pago: false});
+    }
+  }
+  saveState(); closeModal(); renderGastos(); renderDashboard();
+}
+
+function saveEditGasto(id) {
+  const g = state.gastos.find(x => x.id === id);
+  if (!g) return;
+  g.nome = document.getElementById('f-nome').value.trim();
+  g.valor = parseFloat(document.getElementById('f-valor').value);
+  g.tipo = document.getElementById('f-tipo').value;
+  g.cartao = g.tipo === 'cartao' ? document.getElementById('f-cartao').value : null;
+  g.parcelas = parseInt(document.getElementById('f-parcelas').value) > 1 ? parseInt(document.getElementById('f-parcelas').value) : null;
+  g.parcelaAtual = g.parcelas ? parseInt(document.getElementById('f-parcela-atual').value) : null;
+  g.pago = document.getElementById('toggle-pago').classList.contains('on');
+  saveState(); closeModal(); renderGastos(); renderDashboard();
+}
+
+function receitaForm(r) {
+  const isEdit = !!r;
+  return `
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input type="text" class="form-input" id="r-nome" placeholder="Ex: Salário" value="${isEdit ? r.nome : ''}">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Valor (R$)</label>
+        <input type="number" class="form-input" id="r-valor" placeholder="0,00" step="0.01" value="${isEdit ? r.valor : ''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="r-tipo">
+          <option value="salario" ${isEdit && r.tipo==='salario' ? 'selected' : ''}>Salário</option>
+          <option value="reembolso" ${isEdit && r.tipo==='reembolso' ? 'selected' : ''}>Reembolso</option>
+          <option value="outro" ${isEdit && r.tipo==='outro' ? 'selected' : ''}>Outro</option>
+        </select>
+      </div>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Receita fixa (repetir meses seguintes)</span>
+      <button class="toggle ${isEdit && r.fixa ? 'on' : ''}" id="toggle-fixa" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <button class="btn btn-green" onclick="${isEdit ? `saveEditReceita(${r.id})` : 'saveReceita()'}">
+      ${isEdit ? 'Salvar Alterações' : 'Adicionar Receita'}
+    </button>`;
+}
+
+function saveReceita() {
+  const nome = document.getElementById('r-nome').value.trim();
+  const valor = parseFloat(document.getElementById('r-valor').value);
+  const tipo = document.getElementById('r-tipo').value;
+  const fixa = document.getElementById('toggle-fixa').classList.contains('on');
+  if (!nome || isNaN(valor) || valor <= 0) { alert('Preencha nome e valor corretamente.'); return; }
+  const m = state.currentMonth; const y = state.currentYear;
+  const base = { id: getId(), nome, valor, tipo, fixa, month: m, year: y };
+  state.receitas.push(base);
+  if (fixa) {
+    for (let mm = m + 1; mm < 12; mm++) {
+      state.receitas.push({...base, id: getId(), month: mm});
+    }
+  }
+  saveState(); closeModal(); renderReceitas(); renderDashboard();
+}
+
+function saveEditReceita(id) {
+  const r = state.receitas.find(x => x.id === id);
+  if (!r) return;
+  r.nome = document.getElementById('r-nome').value.trim();
+  r.valor = parseFloat(document.getElementById('r-valor').value);
+  r.tipo = document.getElementById('r-tipo').value;
+  r.fixa = document.getElementById('toggle-fixa').classList.contains('on');
+  saveState(); closeModal(); renderReceitas(); renderDashboard();
+}
+
+// ============ INIT ============
+function updateAll() {
+  const page = document.querySelector('.page.active');
+  if (!page) return;
+  if (page.id === 'page-dashboard') renderDashboard();
+  if (page.id === 'page-gastos') renderGastos();
+  if (page.id === 'page-receitas') renderReceitas();
+  if (page.id === 'page-cartoes') renderCartoes();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('month-selector').value = state.currentMonth;
+  renderDashboard();
+});
+
+// Service Worker for PWA
+if ('serviceWorker' in navigator) {
+  const sw = `
+    self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+    self.addEventListener('install', () => self.skipWaiting());
+  `;
+  const blob = new Blob([sw], {type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+</script>
+</body>
+</html>
